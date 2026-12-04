@@ -1,0 +1,27 @@
+# Caddyfile for Windows VPS TLS termination (automatic Let's Encrypt HTTPS)
+# Replace data.yourdomain.com with your DNS A-record pointing to the VPS IP.
+
+data.yourdomain.com {
+    encode gzip zstd
+
+    reverse_proxy 127.0.0.1:8000 {
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Real-IP {remote_host}
+        header_up Host {host}
+    }
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+        -Server
+    }
+
+    log {
+        output file C:\mt5-data-api\logs\caddy_access.log {
+            roll_size 20mb
+            roll_keep 5
+        }
+    }
+}

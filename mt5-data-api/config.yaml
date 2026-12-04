@@ -1,0 +1,60 @@
+server:
+  host: "127.0.0.1"
+  port: 8000
+  workers: 1  # MUST be 1 for single MT5 terminal connection
+  cors_enabled: false
+  cors_origins: []
+  ip_allowlist: []  # e.g. ["203.0.113.10", "198.51.100.0/24"]; empty = allow all
+  log_dir: "./logs"
+  log_level: "INFO"
+
+mt5:
+  # "mt5" on Windows VPS, "mock" for macOS/Linux development & testing
+  backend: "mt5"
+  # Broker server timezone: IANA name (e.g. "Europe/Helsinki" for EET/EEST) OR fixed UTC offset hours (e.g. 2 or 3)
+  server_timezone: "Europe/Helsinki"
+  max_bars_per_call: 50000
+  reconnect_base_delay_sec: 1.0
+  reconnect_max_delay_sec: 60.0
+  request_timeout_sec: 30.0
+  watchdog_stale_minutes: 15
+
+cache:
+  data_dir: "./data/parquet"
+  lru_max_entries: 256
+  sync_interval_sec: 60
+  backfill_on_startup: true
+  backfill_start: "2020-01-01T00:00:00Z"
+  backfill_symbols:
+    - "EURUSD"
+    - "GBPUSD"
+    - "USDJPY"
+    - "XAUUSD"
+  backfill_timeframes:
+    - "M1"
+    - "M5"
+    - "M15"
+    - "H1"
+    - "H4"
+    - "D1"
+
+limits:
+  max_rates_rows: 100000
+  max_ticks_rows: 50000
+  default_ticks_limit: 10000
+  max_batch_items: 25
+  max_multi_symbols: 20
+  max_date_range_days: 3650
+
+security:
+  key_db_path: "./data/api_keys.db"
+  default_rate_limit_per_min: 120
+  fail2ban_max_attempts: 10
+  fail2ban_window_sec: 300
+  fail2ban_ban_sec: 900
+  # Optional regex whitelist for symbols (empty = allow any valid alphanumeric/dot/hash/underscore symbol)
+  symbol_whitelist: []
+
+alerting:
+  webhook_url: ""  # Optional Telegram/Slack/Discord webhook URL
+  cooldown_sec: 300
